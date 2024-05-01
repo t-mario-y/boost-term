@@ -6,8 +6,9 @@ await new Command()
   .description("boost my terminal")
   .command("tmux")
   .description("tmux helpers")
+  .arguments("<attach>")
   .option("-w, --workspace-dir <workspace-dir>", "workspace dir")
-  .action((options) => {
+  .action((options, ..._args) => {
     if (!options.workspaceDir) {
       console.error("workspace dir must be specified.");
       Deno.exit(1);
