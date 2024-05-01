@@ -1,0 +1,7 @@
+{
+  "tasks": {
+    "compile": "deno compile --allow-write --allow-run --allow-env --allow-read --output bsterm main.ts",
+    "bsterm": "deno run --allow-write --allow-run --allow-env --allow-read main.ts",
+    "tmux": "deno run --allow-write --allow-run --allow-env --allow-read main.ts tmux"
+  }
+}

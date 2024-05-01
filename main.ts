@@ -1,10 +1,6 @@
 import { Command } from "https://deno.land/x/cliffy@v1.0.0-rc.4/command/mod.ts";
 import { attachSessionCommands } from "./tmux.ts";
 
-// examples:
-// deno run --allow-write --allow-run --allow-env --allow-read ~/ghq/github.com/t-mario-y/tmuxMng/main.ts -w ~/ghq/github.com/t-mario-y/ruby-lsp
-// deno run --allow-write --allow-run --allow-env --allow-read ~/ghq/github.com/t-mario-y/tmuxMng/main.ts -w ~/dotfiles
-
 await new Command()
   .name("bsterm")
   .description("boost my terminal")
