@@ -4,8 +4,7 @@ import { attachSessionCommands } from "./tmux.ts";
 await new Command()
   .name("bsterm")
   .description("boost my terminal")
-  .command("tmux")
-  .description("tmux helpers")
+  .command("tmux", "tmux helpers")
   .arguments("<attach>")
   .option("-w, --workspace-dir <workspace-dir>", "workspace dir")
   .action((options, ..._args) => {
