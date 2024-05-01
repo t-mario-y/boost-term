@@ -1,4 +1,7 @@
-import { Command } from "https://deno.land/x/cliffy@v1.0.0-rc.4/command/mod.ts";
+import {
+  Command,
+  ValidationError,
+} from "https://deno.land/x/cliffy@v1.0.0-rc.4/command/mod.ts";
 import { tmuxSessionManager } from "./tmux.ts";
 
 await new Command()
@@ -8,24 +11,15 @@ await new Command()
   .arguments("<attach>")
   .option("-w, --workspace-dir <workspace-dir>", "workspace dir")
   .action((options, ..._args) => {
-    if (!options.workspaceDir) {
-      console.error("workspace dir must be specified.");
-      Deno.exit(1);
-    }
-    const isDirExists = (() => {
-      try {
-        return Deno.statSync(options.workspaceDir).isDirectory;
-      } catch (_e) {
-        return false;
+    const workspaceDir = options.workspaceDir || Deno.cwd();
+    try {
+      if (!Deno.statSync(workspaceDir).isDirectory) {
+        throw new ValidationError("workspace dir not found.");
       }
-    })();
-
-    // current dirで起動する？
-    if (!isDirExists) {
-      console.error("workspace directory not found.");
-      Deno.exit(1);
+    } catch (_e) {
+      throw new ValidationError("workspace dir not found.");
     }
 
-    tmuxSessionManager(options.workspaceDir);
+    tmuxSessionManager(workspaceDir);
   })
   .parse(Deno.args);
