@@ -6,10 +6,11 @@ import { attachSessionCommands } from "./tmux.ts";
 // deno run --allow-write --allow-run --allow-env --allow-read ~/ghq/github.com/t-mario-y/tmuxMng/main.ts -w ~/dotfiles
 
 await new Command()
-  .name("tmuxMng -w <workspace-dir> -s <session>")
-  .description("tmux manager")
+  .name("bsterm")
+  .description("boost my terminal")
+  .command("tmux")
+  .description("tmux helpers")
   .option("-w, --workspace-dir <workspace-dir>", "workspace dir")
-  .option("-s, --session <session>", "session name")
   .action((options) => {
     if (!options.workspaceDir) {
       console.error("workspace dir must be specified.");
@@ -32,7 +33,7 @@ await new Command()
     const tempFile = Deno.makeTempFileSync();
     Deno.writeTextFileSync(
       tempFile,
-      attachSessionCommands(options.workspaceDir, options.session).join("\n")
+      attachSessionCommands(options.workspaceDir).join("\n")
     );
 
     console.log("@@@@@@@@@@@@@@");

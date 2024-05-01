@@ -1,12 +1,9 @@
 import { parse } from "https://deno.land/std@0.224.0/path/mod.ts";
 
-export const attachSessionCommands = (
-  workspaceDir: string,
-  specifiedSession?: string
-) => {
+export const attachSessionCommands = (workspaceDir: string) => {
   const path = parse(workspaceDir);
   const isInsideTmux = Deno.env.get("TERM_PROGRAM") === "tmux";
-  const session = specifiedSession ?? path.name;
+  const session = path.name;
   const alreadyExistsSession = existingTmuxSessions().includes(session);
 
   if (alreadyExistsSession) {

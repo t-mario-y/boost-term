@@ -1,4 +1,6 @@
-# TmuxMng
+# boost-term
+
+boost my terminal
 
 build script:
 
