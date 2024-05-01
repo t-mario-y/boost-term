@@ -1,6 +1,23 @@
 import { parse } from "https://deno.land/std@0.224.0/path/mod.ts";
 
-export const attachSessionCommands = (workspaceDir: string) => {
+export const tmuxSessionManager = (workspaceDir: string) => {
+  const tempFile = Deno.makeTempFileSync();
+  Deno.writeTextFileSync(
+    tempFile,
+    attachSessionCommands(workspaceDir).join("\n")
+  );
+
+  console.log("@@@@@@@@@@@@@@");
+  console.log(Deno.readTextFileSync(tempFile));
+  console.log("@@@@@@@@@@@@@@");
+
+  // I need spawn to handle tmux properly
+  new Deno.Command(Deno.env.get("SHELL") as string, {
+    args: [tempFile],
+  }).spawn();
+};
+
+const attachSessionCommands = (workspaceDir: string) => {
   const path = parse(workspaceDir);
   const isInsideTmux = Deno.env.get("TERM_PROGRAM") === "tmux";
   const session = path.name;

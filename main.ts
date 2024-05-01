@@ -1,5 +1,5 @@
 import { Command } from "https://deno.land/x/cliffy@v1.0.0-rc.4/command/mod.ts";
-import { attachSessionCommands } from "./tmux.ts";
+import { tmuxSessionManager } from "./tmux.ts";
 
 await new Command()
   .name("bsterm")
@@ -26,19 +26,6 @@ await new Command()
       Deno.exit(1);
     }
 
-    const tempFile = Deno.makeTempFileSync();
-    Deno.writeTextFileSync(
-      tempFile,
-      attachSessionCommands(options.workspaceDir).join("\n")
-    );
-
-    console.log("@@@@@@@@@@@@@@");
-    console.log(Deno.readTextFileSync(tempFile));
-    console.log("@@@@@@@@@@@@@@");
-
-    // I need spawn to handle tmux properly
-    new Deno.Command(Deno.env.get("SHELL") as string, {
-      args: [tempFile],
-    }).spawn();
+    tmuxSessionManager(options.workspaceDir);
   })
   .parse(Deno.args);
