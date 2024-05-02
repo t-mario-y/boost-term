@@ -17,24 +17,26 @@ export const tmuxSessionManager = (workspaceDir: string) => {
   }).spawn();
 };
 
-export const tmuxBufferManager = () => {
-  const { stdout } = new Deno.Command("tmux", {
-    args: ["list-buffers"],
-  }).outputSync();
-  const buffers = new TextDecoder()
-    .decode(stdout)
-    .trim()
-    .split("\n")
-    .reduce<Array<{ id: string; preview: string }>>((acc, e) => {
-      const [id, bytes, ...contents] = e.split(":");
-      return parseInt(bytes) > 10
-        ? [...acc, { id, preview: contents.join(":") }]
-        : acc;
-    }, []);
-
+export const listBuffer = () => {
+  const buffers = getBuffers().reduce<Readonly<Buffer>[]>((acc, e) => {
+    if (e.bytes > 10) {
+      return [...acc, e];
+    } else {
+      deleteBufferCommand(e.id).outputSync(); // short buffers are noisy
+      return acc;
+    }
+  }, []);
   Deno.stdout.writeSync(
     new TextEncoder().encode(buffers.map((e) => JSON.stringify(e)).join("\n"))
   );
+};
+
+export const clearBuffer = async (minBytes: number) => {
+  await getBuffers()
+    .filter((e) => e.bytes < minBytes)
+    .forEach((e) => {
+      deleteBufferCommand(e.id).output();
+    });
 };
 
 const attachSessionCommands = (workspaceDir: string) => {
@@ -66,3 +68,32 @@ const existingTmuxSessions = () => {
 
   return new TextDecoder().decode(stdout).trim().split("\n");
 };
+
+const getBuffers = () => {
+  const { stdout } = new Deno.Command("tmux", {
+    args: ["list-buffers"],
+  }).outputSync();
+  return new TextDecoder()
+    .decode(stdout)
+    .trim()
+    .split("\n")
+    .reduce<Readonly<Buffer>[]>((acc, e) => {
+      const [id, bytes, ...contents] = e.split(":");
+      return [
+        ...acc,
+        { id, bytes: parseInt(bytes), preview: contents.join(":") },
+      ];
+    }, []);
+};
+
+const deleteBufferCommand = (id: string) => {
+  return new Deno.Command("tmux", {
+    args: ["delete-buffer", "-b", id],
+  });
+};
+
+interface Buffer {
+  id: string;
+  bytes: number;
+  preview: string;
+}
