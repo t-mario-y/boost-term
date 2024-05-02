@@ -1,8 +1,8 @@
 {
   "tasks": {
-    "compile": "deno compile --allow-write --allow-run --allow-env --allow-read --output bsterm main.ts",
+    "compile": "deno compile --allow-write --allow-run --allow-env --allow-read --output bstmux main.ts",
     "debug": "deno run --inspect-wait --allow-write --allow-run --allow-env --allow-read main.ts",
-    "bsterm": "deno run --allow-write --allow-run --allow-env --allow-read main.ts",
-    "tmux": "deno run --allow-write --allow-run --allow-env --allow-read main.ts tmux"
+    "attach-session": "deno run --allow-write --allow-run --allow-env --allow-read main.ts attach-session",
+    "buffer": "deno run --allow-write --allow-run --allow-env --allow-read main.ts buffer"
   }
 }
