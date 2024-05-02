@@ -2,7 +2,7 @@ import {
   Command,
   ValidationError,
 } from "https://deno.land/x/cliffy@v1.0.0-rc.4/command/mod.ts";
-import { clearBuffer, listBuffer, tmuxSessionManager } from "./tmux.ts";
+import { clearBuffer, listBuffer, attachSession } from "./tmux.ts";
 
 await new Command()
   .name("bstmux")
@@ -19,7 +19,7 @@ await new Command()
       throw new ValidationError("workspace dir not found.");
     }
 
-    tmuxSessionManager(workspaceDir);
+    attachSession(workspaceDir);
   })
   .command("buffer")
   .option("-l, --list", "list buffers")

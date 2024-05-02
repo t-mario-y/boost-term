@@ -1,10 +1,10 @@
 import { parse } from "https://deno.land/std@0.224.0/path/mod.ts";
 
-export const tmuxSessionManager = (workspaceDir: string) => {
+export const attachSession = (workspaceDir: string) => {
   const tempFile = Deno.makeTempFileSync();
   Deno.writeTextFileSync(
     tempFile,
-    attachSessionCommands(workspaceDir).join("\n")
+    createAttachSessionCommands(workspaceDir).join("\n")
   );
 
   console.log("@@@@@@@@@@@@@@");
@@ -39,11 +39,11 @@ export const clearBuffer = async (minBytes: number) => {
     });
 };
 
-const attachSessionCommands = (workspaceDir: string) => {
+const createAttachSessionCommands = (workspaceDir: string) => {
   const path = parse(workspaceDir);
   const isInsideTmux = Deno.env.get("TERM_PROGRAM") === "tmux";
   const session = path.name;
-  const alreadyExistsSession = existingTmuxSessions().includes(session);
+  const alreadyExistsSession = getExistingSessions().includes(session);
 
   if (alreadyExistsSession) {
     if (isInsideTmux) {
@@ -61,7 +61,7 @@ const attachSessionCommands = (workspaceDir: string) => {
   }
 };
 
-const existingTmuxSessions = () => {
+const getExistingSessions = () => {
   const { stdout } = new Deno.Command("tmux", {
     args: ["list-session", "-F#S"],
   }).outputSync();
