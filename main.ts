@@ -9,7 +9,7 @@ await new Command()
   .description("boost my tmux")
   .command("attach-session")
   .option("-w, --workspace-dir <workspace-dir>", "workspace dir")
-  .action((options, ..._args) => {
+  .action((options) => {
     const workspaceDir = options.workspaceDir || Deno.cwd();
     try {
       if (!Deno.statSync(workspaceDir).isDirectory) {
