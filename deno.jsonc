@@ -1,6 +1,6 @@
 {
   "tasks": {
-    "compile": "deno compile --allow-write --allow-run --allow-env --allow-read --output bstmux main.ts",
+    "install": "deno install --global --force --allow-env --allow-read --allow-write --allow-run main.ts --name bstmux",
     "debug": "deno run --inspect-wait --allow-all main.ts",
     "attach-session": "deno run --allow-all main.ts attach-session",
     "buffer": "deno run --allow-all main.ts buffer"
