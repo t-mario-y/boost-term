@@ -4,7 +4,7 @@ export const attachSession = (workspaceDir: string) => {
   const tempFile = Deno.makeTempFileSync();
   Deno.writeTextFileSync(
     tempFile,
-    createAttachSessionCommands(workspaceDir).join("\n")
+    createAttachSessionCommands(workspaceDir).join("\n"),
   );
 
   console.log("@@@@@@@@@@@@@@");
@@ -27,12 +27,12 @@ export const listBuffer = () => {
     }
   }, []);
   Deno.stdout.writeSync(
-    new TextEncoder().encode(buffers.map((e) => JSON.stringify(e)).join("\n"))
+    new TextEncoder().encode(buffers.map((e) => JSON.stringify(e)).join("\n")),
   );
 };
 
-export const clearBuffer = async (minBytes: number) => {
-  await getBuffers()
+export const clearBuffer = (minBytes: number) => {
+  getBuffers()
     .filter((e) => e.bytes < minBytes)
     .forEach((e) => {
       deleteBufferCommand(e.id).output();

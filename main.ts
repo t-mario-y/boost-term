@@ -2,7 +2,7 @@ import {
   Command,
   ValidationError,
 } from "https://deno.land/x/cliffy@v1.0.0-rc.4/command/mod.ts";
-import { clearBuffer, listBuffer, attachSession } from "./tmux.ts";
+import { attachSession, clearBuffer, listBuffer } from "./tmux.ts";
 
 await new Command()
   .name("bstmux")
@@ -25,11 +25,11 @@ await new Command()
   .option("-l, --list", "list buffers")
   .option("-c, --clear", "clear all buffers")
   .option("-m, --min-bytes <minBytes:integer>", "minimum clean buffer size")
-  .action(async (option) => {
+  .action((option) => {
     if (option.list) {
       listBuffer();
     } else if (option.clear) {
-      await clearBuffer(option.minBytes ?? 9999);
+      clearBuffer(option.minBytes ?? 9999);
     }
   })
   .parse(Deno.args);
