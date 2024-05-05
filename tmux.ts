@@ -8,10 +8,6 @@ export const attachSession = (workspaceDir: string) => {
     createAttachSessionCommands(workspaceDir).join("\n"),
   );
 
-  console.log("@@@@@@@@@@@@@@");
-  console.log(Deno.readTextFileSync(tempFile));
-  console.log("@@@@@@@@@@@@@@");
-
   // I need spawn to handle tmux properly
   new Deno.Command(Deno.env.get("SHELL") as string, {
     args: [tempFile],
