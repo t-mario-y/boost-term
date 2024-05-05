@@ -1,4 +1,5 @@
 import { parse } from "https://deno.land/std@0.224.0/path/mod.ts";
+import * as Process from "https://deno.land/x/process@v0.3.0/mod.ts";
 
 export const attachSession = (workspaceDir: string) => {
   const tempFile = Deno.makeTempFileSync();
@@ -92,7 +93,7 @@ const deleteBufferCommand = (id: string) => {
   });
 };
 
-export const sessionsInfo = () => {
+export const sessionsInfo = async () => {
   const { stdout } = new Deno.Command("tmux", {
     args: [
       "list-panes",
@@ -126,7 +127,14 @@ export const sessionsInfo = () => {
       };
     });
 
+  const processes = await Process.getAll();
+
   return sessionsInternal.reduce<Session[]>((acc, e) => {
+    const subProcesses = processes.filter((p) => p.ppid === e.panePid).map(
+      (p) => {
+        return { command: p.command, processId: p.pid };
+      },
+    );
     const session = acc.find((s) => s.id === e.sessionId);
     if (!session) {
       acc.push({
@@ -136,7 +144,11 @@ export const sessionsInfo = () => {
           index: e.windowIdx,
           name: e.windowName,
           panes: [
-            { index: e.paneIdx, processId: e.panePid, subProcesses: [] },
+            {
+              index: e.paneIdx,
+              processId: e.panePid,
+              subProcesses,
+            },
           ],
         }],
       });
@@ -147,14 +159,14 @@ export const sessionsInfo = () => {
           index: e.windowIdx,
           name: e.windowName,
           panes: [
-            { index: e.paneIdx, processId: e.panePid, subProcesses: [] },
+            { index: e.paneIdx, processId: e.panePid, subProcesses },
           ],
         });
         acc.pop();
         acc.push(session);
       } else {
         session.windows.slice(-1)[0].panes.push(
-          { index: e.paneIdx, processId: e.panePid, subProcesses: [] },
+          { index: e.paneIdx, processId: e.panePid, subProcesses },
         );
         acc.slice(-1)[0].windows.pop();
         acc.slice(-1)[0].windows.push(window);
