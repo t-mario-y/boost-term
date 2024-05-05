@@ -90,14 +90,20 @@ const deleteBufferCommand = (id: string) => {
 };
 
 export const sessionsInfo = async () => {
-  const { stdout } = new Deno.Command("tmux", {
+  const decoder = new TextDecoder();
+
+  const { stdout, stderr } = new Deno.Command("tmux", {
     args: [
       "list-panes",
       "-a",
       "-F\#{session_name},#{session_id}@#{window_name},#{window_index}@#{pane_index},#{pane_pid}",
     ],
   }).outputSync();
-  const decoder = new TextDecoder();
+
+  if (stderr) { // no sessions
+    return [];
+  }
+
   const sessionsInternal = decoder.decode(stdout)
     .trim()
     .split("\n").map((e) => {
