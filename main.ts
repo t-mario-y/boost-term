@@ -7,7 +7,7 @@ import { attachSession, clearBuffer, listBuffer } from "./tmux.ts";
 await new Command()
   .name("bstmux")
   .description("boost my tmux")
-  .command("attach-session")
+  .command("session:attach")
   .option("-w, --workspace-dir <workspace-dir>", "workspace dir")
   .action((options) => {
     const workspaceDir = options.workspaceDir || Deno.cwd();
@@ -21,15 +21,9 @@ await new Command()
 
     attachSession(workspaceDir);
   })
-  .command("buffer")
-  .option("-l, --list", "list buffers")
-  .option("-c, --clear", "clear all buffers")
+  .command("buffer:list")
+  .action(() => listBuffer())
+  .command("buffer:clear")
   .option("-m, --min-bytes <minBytes:integer>", "minimum clean buffer size")
-  .action((option) => {
-    if (option.list) {
-      listBuffer();
-    } else if (option.clear) {
-      clearBuffer(option.minBytes ?? 9999);
-    }
-  })
+  .action((option) => clearBuffer(option.minBytes ?? 9999))
   .parse(Deno.args);
