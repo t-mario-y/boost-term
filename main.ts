@@ -2,7 +2,12 @@ import {
   Command,
   ValidationError,
 } from "https://deno.land/x/cliffy@v1.0.0-rc.4/command/mod.ts";
-import { attachSession, clearBuffer, listBuffer } from "./tmux.ts";
+import {
+  attachSession,
+  clearBuffer,
+  listBuffer,
+  sessionsInfo,
+} from "./tmux.ts";
 
 await new Command()
   .name("bstmux")
