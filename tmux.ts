@@ -99,8 +99,9 @@ export const sessionsInfo = async () => {
       "-F\#{session_name},#{session_id}@#{window_name},#{window_index}@#{pane_index},#{pane_pid}",
     ],
   }).outputSync();
-
-  if (stderr) { // no sessions
+  const errorMsg = decoder.decode(stderr);
+  if (errorMsg !== "") {
+    console.error(errorMsg);
     return [];
   }
 
