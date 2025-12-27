@@ -1,4 +1,4 @@
-import { bundle } from "https://deno.land/x/emit@0.40.0/mod.ts";
+import { bundle } from "@deno/emit";
 // 'deno install --global' is useful enough, just out of curiosity
 const result = await bundle("./main.ts");
 

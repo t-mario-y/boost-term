@@ -1,5 +1,5 @@
-import { parse } from "https://deno.land/std@0.224.0/path/mod.ts";
-import * as Process from "https://deno.land/x/process@v0.3.0/mod.ts";
+import * as Process from "xProcess";
+import { parse } from "@std/path";
 
 export const attachSession = (workspaceDir: string) => {
   const tempFile = Deno.makeTempFileSync();
