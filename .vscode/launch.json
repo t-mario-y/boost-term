@@ -8,6 +8,6 @@
       "cwd": "${workspaceFolder}",
       "env": {},
       "port": 9229
-    },
+    }
   ]
 }
