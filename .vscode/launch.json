@@ -3,11 +3,9 @@
   "configurations": [
     {
       "request": "attach",
-      "name": "attach node/deno",
-      "type": "node",
-      "cwd": "${workspaceFolder}",
-      "env": {},
-      "port": 9229
+      "name": "attach bun",
+      "type": "bun",
+      "url": "ws://localhost:6499/bstmux"
     }
   ]
 }

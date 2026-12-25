@@ -1,3 +1,5 @@
+import { statSync } from "node:fs";
+import process from "node:process";
 import { Command, ValidationError } from "@cliffy/command";
 import {
   attachSession,
@@ -12,9 +14,9 @@ await new Command()
   .command("session:attach")
   .option("-w, --workspace-dir <workspace-dir>", "workspace dir")
   .action((options) => {
-    const workspaceDir = options.workspaceDir || Deno.cwd();
+    const workspaceDir = options.workspaceDir || process.cwd();
     try {
-      if (!Deno.statSync(workspaceDir).isDirectory) {
+      if (!statSync(workspaceDir).isDirectory()) {
         throw new ValidationError("workspace dir not found.");
       }
     } catch (_e) {
@@ -23,12 +25,12 @@ await new Command()
 
     attachSession(workspaceDir);
   }).command("session:print")
-  .action(async () => {
-    console.log(JSON.stringify(await sessionsInfo()));
+  .action(() => {
+    console.log(JSON.stringify(sessionsInfo()));
   })
   .command("buffer:list")
   .action(() => listBuffer())
   .command("buffer:clear")
   .option("-m, --min-bytes <minBytes:integer>", "minimum clean buffer size")
   .action((option) => clearBuffer(option.minBytes ?? 9999))
-  .parse(Deno.args);
+  .parse(process.argv.slice(2));
