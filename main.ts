@@ -23,8 +23,8 @@ await new Command()
 
     attachSession(workspaceDir);
   }).command("session:print")
-  .action(async () => {
-    console.log(JSON.stringify(await sessionsInfo()));
+  .action(() => {
+    console.log(JSON.stringify(sessionsInfo()));
   })
   .command("buffer:list")
   .action(() => listBuffer())

@@ -1,4 +1,4 @@
-import * as Process from "xProcess";
+import { spawnSync } from "node:child_process";
 import { parse } from "@std/path";
 
 export const attachSession = (workspaceDir: string) => {
@@ -89,7 +89,7 @@ const deleteBufferCommand = (id: string) => {
   });
 };
 
-export const sessionsInfo = async () => {
+export const sessionsInfo = () => {
   const decoder = new TextDecoder();
 
   const { stdout, stderr } = new Deno.Command("tmux", {
@@ -130,7 +130,7 @@ export const sessionsInfo = async () => {
       };
     });
 
-  const processes = await Process.getAll();
+  const processes = getProcesses();
 
   return sessionsInternal.reduce<Session[]>((acc, e) => {
     const subProcesses = processes.filter((p) => p.ppid === e.panePid).map(
@@ -178,6 +178,27 @@ export const sessionsInfo = async () => {
 
     return acc;
   }, []);
+};
+
+const getProcesses = () => {
+  const { stdout, status, error } = spawnSync(
+    "ps",
+    ["-A", "-o", "ppid=,pid=,comm="],
+    { encoding: "utf8" },
+  );
+  if (error || status !== 0) {
+    throw new Error("failed to get processes.", { cause: error });
+  }
+
+  return stdout.trim().split("\n").map((line) => {
+    // comm comes last because it may contain spaces
+    const [ppid, pid, ...command] = line.trim().split(/\s+/);
+    return {
+      ppid: parseInt(ppid),
+      pid: parseInt(pid),
+      command: command.join(" "),
+    };
+  });
 };
 
 interface Buffer {

@@ -7,7 +7,6 @@
   "imports": {
     "@cliffy/command": "jsr:@cliffy/command@^1.0.0-rc.8",
     "@deno/emit": "jsr:@deno/emit@^0.46.0",
-    "@std/path": "jsr:@std/path@^1.1.4",
-    "xProcess": "https://deno.land/x/process@v0.3.0/mod.ts" // TODO: deno/x/process module is discontinued
+    "@std/path": "jsr:@std/path@^1.1.4"
   }
 }
