@@ -6,7 +6,6 @@
   },
   "imports": {
     "@cliffy/command": "jsr:@cliffy/command@^1.0.0-rc.8",
-    "@deno/emit": "jsr:@deno/emit@^0.46.0",
-    "@std/path": "jsr:@std/path@^1.1.4"
+    "@deno/emit": "jsr:@deno/emit@^0.46.0"
   }
 }

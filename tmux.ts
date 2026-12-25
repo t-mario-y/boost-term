@@ -1,17 +1,20 @@
-import { spawnSync } from "node:child_process";
-import { parse } from "@std/path";
+import { spawn, spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, parse } from "node:path";
+import process from "node:process";
 
 export const attachSession = (workspaceDir: string) => {
-  const tempFile = Deno.makeTempFileSync();
-  Deno.writeTextFileSync(
+  const tempFile = join(tmpdir(), `bstmux-${randomUUID()}`);
+  writeFileSync(
     tempFile,
     createAttachSessionCommands(workspaceDir).join("\n"),
+    { flag: "wx", mode: 0o600 },
   );
 
   // I need spawn to handle tmux properly
-  new Deno.Command(Deno.env.get("SHELL") as string, {
-    args: [tempFile],
-  }).spawn();
+  spawn(process.env.SHELL as string, [tempFile], { stdio: "inherit" });
 };
 
 export const listBuffer = () => {
@@ -19,26 +22,24 @@ export const listBuffer = () => {
     if (e.bytes > 10) {
       return [...acc, e];
     } else {
-      deleteBufferCommand(e.id).outputSync(); // short buffers are noisy
+      deleteBuffer(e.id); // short buffers are noisy
       return acc;
     }
   }, []);
-  Deno.stdout.writeSync(
-    new TextEncoder().encode(buffers.map((e) => JSON.stringify(e)).join("\n")),
-  );
+  process.stdout.write(buffers.map((e) => JSON.stringify(e)).join("\n"));
 };
 
 export const clearBuffer = (minBytes: number) => {
   getBuffers()
     .filter((e) => e.bytes < minBytes)
     .forEach((e) => {
-      deleteBufferCommand(e.id).output();
+      deleteBuffer(e.id);
     });
 };
 
 const createAttachSessionCommands = (workspaceDir: string) => {
   const path = parse(workspaceDir);
-  const isInsideTmux = Deno.env.get("TERM_PROGRAM") === "tmux";
+  const isInsideTmux = process.env.TERM_PROGRAM === "tmux";
   const session = path.name;
   const alreadyExistsSession = getExistingSessions().includes(session);
 
@@ -59,19 +60,14 @@ const createAttachSessionCommands = (workspaceDir: string) => {
 };
 
 const getExistingSessions = () => {
-  const { stdout } = new Deno.Command("tmux", {
-    args: ["list-session", "-F#S"],
-  }).outputSync();
+  const { stdout } = tmux(["list-session", "-F#S"]);
 
-  return new TextDecoder().decode(stdout).trim().split("\n");
+  return stdout.trim().split("\n");
 };
 
 const getBuffers = () => {
-  const { stdout } = new Deno.Command("tmux", {
-    args: ["list-buffers"],
-  }).outputSync();
-  return new TextDecoder()
-    .decode(stdout)
+  const { stdout } = tmux(["list-buffers"]);
+  return stdout
     .trim()
     .split("\n")
     .reduce<Readonly<Buffer>[]>((acc, e) => {
@@ -83,29 +79,33 @@ const getBuffers = () => {
     }, []);
 };
 
-const deleteBufferCommand = (id: string) => {
-  return new Deno.Command("tmux", {
-    args: ["delete-buffer", "-b", id],
+const deleteBuffer = (id: string) => {
+  tmux(["delete-buffer", "-b", id]);
+};
+
+const tmux = (args: string[]) => {
+  const { stdout, stderr, status, error } = spawnSync("tmux", args, {
+    encoding: "utf8",
   });
+  // Don't rely on error alone: old Bun also sets it on non-zero exit
+  if (status == null) {
+    throw error; // e.g. tmux is not installed
+  }
+  return { stdout, stderr };
 };
 
 export const sessionsInfo = () => {
-  const decoder = new TextDecoder();
-
-  const { stdout, stderr } = new Deno.Command("tmux", {
-    args: [
-      "list-panes",
-      "-a",
-      "-F\#{session_name},#{session_id}@#{window_name},#{window_index}@#{pane_index},#{pane_pid}",
-    ],
-  }).outputSync();
-  const errorMsg = decoder.decode(stderr);
-  if (errorMsg !== "") {
-    console.error(errorMsg);
+  const { stdout, stderr } = tmux([
+    "list-panes",
+    "-a",
+    "-F\#{session_name},#{session_id}@#{window_name},#{window_index}@#{pane_index},#{pane_pid}",
+  ]);
+  if (stderr !== "") {
+    console.error(stderr);
     return [];
   }
 
-  const sessionsInternal = decoder.decode(stdout)
+  const sessionsInternal = stdout
     .trim()
     .split("\n").map((e) => {
       const [sessionStr, windowStr, paneStr] = e.split("@");
